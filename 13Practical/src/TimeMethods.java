@@ -17,7 +17,7 @@ public class TimeMethods{
     }
 
     public static void main(String args[])throws IOException{
-        String filename = "ULYSSES.txt";
+        String filename = "C:\\Users\\klaas\\IdeaProjects\\13Practical\\src\\ULYSSES.txt";
         Node[] array = readFile(filename);
         int n = array.length;
         DecimalFormat twoD = new DecimalFormat("0.00");
@@ -81,6 +81,7 @@ public class TimeMethods{
                 runTime2Binary - repetitions * aveBinary * aveBinary
         ) / (repetitions - 1);
 
+        //System.out.println(new java.io.File(".").getAbsolutePath());
 
         System.out.println("\nStatistics");
         System.out.println("____________________________________________");
