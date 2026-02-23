@@ -1,10 +1,25 @@
 // Code is stored as 13template.java
 import java.text.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.FileReader;
+import java.util.Random;
 
 public class TimeMethods{
-    public static int N =10;
-    public static void main(String args[]){
+    static class Node {
+        int key;
+        String data;
 
+        Node(int k, String d) {
+            key = k;
+            data = d;
+        }
+    }
+
+    public static void main(String args[])throws IOException{
+        String filename = "ULYSSES.txt";
+        Node[] array = readFile(filename);
+        int n = array.length;
         DecimalFormat twoD = new DecimalFormat("0.00");
         DecimalFormat fourD = new DecimalFormat("0.0000");
         DecimalFormat fiveD = new DecimalFormat("0.00000");
@@ -12,16 +27,40 @@ public class TimeMethods{
         long start, finish;
         double runTime = 0, runTime2 = 0, time;
         double totalTime = 0.0;
-        int n = N;
+        //int n = N;
         int repetition, repetitions = 30;
-        //int [] numbers =
+
+        // Linear search timing variables
+        double runTimeLinear = 0;
+        double runTime2Linear = 0;
+
+        // Binary search timing variables
+        double runTimeBinary = 0;
+        double runTime2Binary = 0;
+        Random rand = new Random();
 
         runTime = 0;
         for(repetition = 0; repetition < repetitions; repetition++) {
             start = System.currentTimeMillis();
+            int key = rand.nextInt(32654) + 1;
 
-            // call the procedures to time here:
-            //linearSearch()
+            // call the procedures to time here
+            //time LinearSearch
+            start = System.currentTimeMillis();
+            linearSearch(array, key);
+            finish = System.currentTimeMillis();
+
+            time = (double)(finish - start);
+            runTimeLinear += time;
+            runTime2Linear += time * time;
+            //time binarySearch
+            start = System.currentTimeMillis();
+            binarySearch(array, key);
+            finish = System.currentTimeMillis();
+
+            time = (double)(finish - start);
+            runTimeBinary += time;
+            runTime2Binary += time * time;
             // Figure out how to alter this guideline here,
 
             finish = System.currentTimeMillis();
@@ -30,44 +69,55 @@ public class TimeMethods{
             runTime += time;
             runTime2 += (time*time); }
 
-        double aveRuntime = runTime/repetitions;
-        double stdDeviation =
-                Math.sqrt(runTime2 - repetitions*aveRuntime*aveRuntime)/(repetitions-1);
+        // ---- LINEAR STATISTICS ----
+        double aveLinear = runTimeLinear / repetitions;
+        double stdLinear = Math.sqrt(
+                runTime2Linear - repetitions * aveLinear * aveLinear
+        ) / (repetitions - 1);
 
-        System.out.printf("\n\n\fStatistics\n");
-        System.out.println("________________________________________________");
-        System.out.println("Total time   =           " + runTime/1000 + "s.");
-        System.out.println("Total time\u00b2  =           " + runTime2);
-        System.out.println("Average time =           " + fiveD.format(aveRuntime/1000)
-                + "s. " + '\u00B1' + " " + fourD.format(stdDeviation) + "ms.");
-        System.out.println("Standard deviation =     " + fourD.format(stdDeviation));
-        System.out.println("n            =           " + n);
-        System.out.println("Average time / run =     " + fiveD.format(aveRuntime/n*1000)
-                + '\u00B5' + "s. ");
+        // ---- BINARY STATISTICS ----
+        double aveBinary = runTimeBinary / repetitions;
+        double stdBinary = Math.sqrt(
+                runTime2Binary - repetitions * aveBinary * aveBinary
+        ) / (repetitions - 1);
 
-        System.out.println("Repetitions  =             " + repetitions);
-        System.out.println("________________________________________________");
+
+        System.out.println("\nStatistics");
+        System.out.println("____________________________________________");
+
+        System.out.println("LINEAR SEARCH:");
+        System.out.println("Average time = " + fiveD.format(aveLinear/1000) + " s");
+        System.out.println("Standard deviation = " + fourD.format(stdLinear) + " ms");
+
         System.out.println();
-        System.out.println(); }
-    public static int linearSearch(int[] array , int target){
+
+        System.out.println("BINARY SEARCH:");
+        System.out.println("Average time = " + fiveD.format(aveBinary/1000) + " s");
+        System.out.println("Standard deviation = " + fourD.format(stdBinary) + " ms");
+
+        System.out.println("____________________________________________");
+        System.out.println("n = " + n);
+        System.out.println("Repetitions = " + repetitions);
+        }
+    public static int linearSearch(Node[] array , int key){
         for(int i = 0 ;i<array.length-1;i++){
-            if(array[i]==target){
+            if(array[i].key==key){
                 return i;
             }
         }
         return -1;
     }
-    public static int binarySearch(int[] array ,int target){
+    public static int binarySearch(Node[] array ,int key){
         int left =0;
         int right=array.length-1;
         while(left<=right){
             int middlePosition = (right+left)/2;
-            int middleNumber = array[middlePosition];
+            int middleNumber = array[middlePosition].key;
 
-            if(middleNumber==target){
+            if(middleNumber==key){
                 return middlePosition;
 
-            }else if(middleNumber<target){
+            }else if(middleNumber<key){
                 left = middlePosition+1;
 
             }else{
@@ -75,6 +125,40 @@ public class TimeMethods{
             }
         }
         return -1;
+    }
+    static int countLines(String filename) throws IOException {
+        BufferedReader br = new BufferedReader(new FileReader(filename));
+        int count = 0;
+        while (br.readLine() != null) {
+            count++;
+        }
+        br.close();
+        return count;
+    }
+    static Node[] readFile(String filename) throws IOException {
+
+        int size = countLines(filename);
+        Node[] arr = new Node[size];
+
+        BufferedReader br = new BufferedReader(new FileReader(filename));
+
+        String line;
+        int index = 0;
+
+        while ((line = br.readLine()) != null) {
+
+            // Extract key (first 5 characters)
+            int key = Integer.parseInt(line.substring(0, 5));
+
+            // Extract data (rest of line after key + space)
+            String data = line.substring(6);
+
+            arr[index] = new Node(key, data);
+            index++;
+        }
+
+        br.close();
+        return arr;
     }
 }
 
